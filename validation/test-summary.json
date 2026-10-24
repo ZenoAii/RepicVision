@@ -1,0 +1,26 @@
+{
+  "tests_total": 29,
+  "passed": 28,
+  "skipped": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped_reasons": [
+    "PyTorch not installed"
+  ],
+  "system": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python": "3.12.15",
+  "libraries": {
+    "opencv": "5.0.0",
+    "numpy": "2.4.6",
+    "pillow": "12.2.0",
+    "scipy": "1.18.0"
+  },
+  "not_validated": [
+    "Windows UI",
+    "Windows installer",
+    "pretrained NAFNet inference",
+    "real photographs",
+    "production-scale performance",
+    "dependency security audit"
+  ]
+}

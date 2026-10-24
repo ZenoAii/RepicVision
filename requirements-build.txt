@@ -1,0 +1,4 @@
+pyinstaller>=6.14,<7
+pip-audit>=2.9,<3
+pip>=25.2,<27
+setuptools>=80.9,<90

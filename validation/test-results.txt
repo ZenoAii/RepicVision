@@ -1,0 +1,34 @@
+test_alpha_preserved_and_resized (test_core.CoreTests.test_alpha_preserved_and_resized) ... ok
+test_animation_rejected (test_core.CoreTests.test_animation_rejected) ... ok
+test_bad_model_hash_rejected_without_manifest (test_core.CoreTests.test_bad_model_hash_rejected_without_manifest) ... ok
+test_bad_tile_rejected (test_core.CoreTests.test_bad_tile_rejected) ... ok
+test_batch_continues_after_corruption_and_names_do_not_collide (test_core.CoreTests.test_batch_continues_after_corruption_and_names_do_not_collide) ... ok
+test_corrupt_rejected (test_core.CoreTests.test_corrupt_rejected) ... ok
+test_dimensions_rejected_before_load (test_core.CoreTests.test_dimensions_rejected_before_load) ... ok
+test_exif_orientation_and_metadata_removed (test_core.CoreTests.test_exif_orientation_and_metadata_removed) ... ok
+test_export_no_network_and_source_untouched (test_core.CoreTests.test_export_no_network_and_source_untouched) ... ok
+test_local_model_registration_and_tamper_detection (test_core.CoreTests.test_local_model_registration_and_tamper_detection) ... ok
+test_manifest_path_traversal_rejected (test_core.CoreTests.test_manifest_path_traversal_rejected) ... ok
+test_missing_neural_model_fails_not_fallback (test_core.CoreTests.test_missing_neural_model_fails_not_fallback) ... ok
+test_motion_psf_normalized (test_core.CoreTests.test_motion_psf_normalized) ... ok
+test_nafnet_architecture_shape (test_core.CoreTests.test_nafnet_architecture_shape) ... skipped 'PyTorch not installed'
+test_never_overwrite_input (test_core.CoreTests.test_never_overwrite_input) ... ok
+test_never_overwrite_output (test_core.CoreTests.test_never_overwrite_output) ... ok
+test_never_overwrite_sidecar (test_core.CoreTests.test_never_overwrite_sidecar) ... ok
+test_no_change_is_reported (test_core.CoreTests.test_no_change_is_reported) ... ok
+test_noise_reduction_improves_reference_mse (test_core.CoreTests.test_noise_reduction_improves_reference_mse) ... ok
+test_nonfinite_neural_output_rejected (test_core.CoreTests.test_nonfinite_neural_output_rejected) ... ok
+test_output_memory_limit_rejected_before_load (test_core.CoreTests.test_output_memory_limit_rejected_before_load) ... ok
+test_recovery_skips_locked_run_and_cleans_abandoned_staging (test_core.CoreTests.test_recovery_skips_locked_run_and_cleans_abandoned_staging) ... ok
+test_resize_is_not_misrepresented_as_restoration (test_core.CoreTests.test_resize_is_not_misrepresented_as_restoration) ... ok
+test_rl_improves_known_gaussian_blur (test_core.CoreTests.test_rl_improves_known_gaussian_blur) ... ok
+test_settings_reject_invalid_values (test_core.CoreTests.test_settings_reject_invalid_values) ... ok
+test_staging_cleanup_preserves_committed_results (test_core.CoreTests.test_staging_cleanup_preserves_committed_results) ... ok
+test_symlink_weight_rejected (test_core.CoreTests.test_symlink_weight_rejected) ... ok
+test_tiling_has_no_seams_for_identity (test_core.CoreTests.test_tiling_has_no_seams_for_identity) ... ok
+test_wiener_improves_known_gaussian_blur (test_core.CoreTests.test_wiener_improves_known_gaussian_blur) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.966s
+
+OK (skipped=1)

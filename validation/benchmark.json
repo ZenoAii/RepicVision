@@ -1,0 +1,33 @@
+{
+  "scope": "192x192 synthetic, fixed seed19, 20px border excluded",
+  "not_tested": "real photographs, pretrained NAFNet, Windows UI, Windows installer",
+  "results": [
+    {
+      "method": "nlm",
+      "mse_input": 323.60748291015625,
+      "mse_output": 21.655210494995117,
+      "psnr_input_db": 23.030618054399866,
+      "psnr_output_db": 34.775179513118374,
+      "seconds": 0.13629918000015095,
+      "improved": true
+    },
+    {
+      "method": "wiener",
+      "mse_input": 36.03596878051758,
+      "mse_output": 25.835468292236328,
+      "psnr_input_db": 32.56344158868802,
+      "psnr_output_db": 34.00864022917681,
+      "seconds": 0.06591561200002616,
+      "improved": true
+    },
+    {
+      "method": "richardson_lucy",
+      "mse_input": 36.03596878051758,
+      "mse_output": 24.64695930480957,
+      "psnr_input_db": 32.56344158868802,
+      "psnr_output_db": 34.21317012856997,
+      "seconds": 0.11706274499988467,
+      "improved": true
+    }
+  ]
+}

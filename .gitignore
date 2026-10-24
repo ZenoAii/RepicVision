@@ -1,0 +1,12 @@
+.venv*/
+__pycache__/
+*.pyc
+build/
+dist/
+installer-output/
+*.spec
+bundled-models/*.pth
+*.exe
+*.log
+output/
+wheelhouse/
