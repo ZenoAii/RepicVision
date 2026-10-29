@@ -77,7 +77,7 @@ class CoreTests(unittest.TestCase):
         with patch.object(socket, "socket", side_effect=AssertionError("network forbidden")):
             report = restore_file(self.source, target, Settings())
         self.assertEqual(before, hashlib.sha256(self.source.read_bytes()).digest())
-        self.assertEqual(json.loads(target.with_suffix(".json").read_text())["settings"]["algorithm"], "nlm")
+        self.assertEqual(json.loads(target.with_suffix(".json").read_text(encoding="utf-8"))["settings"]["algorithm"], "nlm")
         self.assertIn("unchanged", report)
         with Image.open(target) as im:
             self.assertEqual(im.size, (192, 192))
