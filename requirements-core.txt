@@ -1,6 +1,6 @@
 # Resolve on the target Windows machine, audit, then archive the wheelhouse.
 # These are compatibility ranges, NOT a reproducible release lockfile.
-Pillow>=11.3,<13
+Pillow>=13.0,<14
 numpy>=2.1,<3
 opencv-python-headless>=4.11,<6
 scipy>=1.14,<2
