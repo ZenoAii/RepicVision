@@ -15,6 +15,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir=installer-output
 OutputBaseFilename=RepicVision-Setup-{#AppVersion}-Preview
+SetupIconFile=assets\RepicVision.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
