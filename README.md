@@ -1,11 +1,17 @@
-# Repic Vision 0.9 Preview
+# Repic Vision 0.9.1 Preview
 
-**نسخه سورسِ بازطراحی‌شده با پردازش آفلاین واقعی، نه EXE آماده یا محصول تأییدشده برای انتشار عمومی.**
+**نسخه سورسِ بازطراحی‌شده با پردازش آفلاین واقعی، نه محصول تأییدشده برای انتشار عمومی.**
 
 این نسخه عکس را به سرویس ابری ارسال نمی‌کند، مدل دانلود نمی‌کند و توکن API ندارد.
 سه روش کلاسیک واقعاً پیاده‌سازی و روی داده مصنوعی دارای مرجع آزمایش شده‌اند.
 بک‌اند عصبی NAFNet نوشته شده، اما وزن آموزش‌دیده در این بسته نیست و اجرای آن در محیط سازنده آزمایش نشده است.
 همه مدل‌های فهرست درخواست در این نسخه ادغام نشده‌اند؛ `MODEL-STATUS.md` وضعیت دقیق را توضیح می‌دهد.
+
+## شروع و هویت بصری
+
+صفحه شروع از `Repic-logo.png` استفاده می‌کند، با نوار فعالیت نامعین و پیام مراحل واقعی.
+GIF قبلی نه اجرا می‌شود نه در نصب‌کننده بسته‌بندی می‌شود؛ درصد ساختگی هم نمایش داده نمی‌شود.
+فایل PNG لوگو در زمان ساخت به ICO چنداندازه تبدیل می‌شود و برای EXE، Setup و میانبرهای ویندوز به کار می‌رود.
 
 ## روش‌های موجود
 
@@ -46,7 +52,7 @@ py -3.11 -m pip download -r requirements.txt -r requirements-build.txt -d wheelh
 ## فعال‌سازی NAFNet واقعی
 
 1. PyTorch به‌روز و متناسب با CPU یا CUDA مقصد را نصب کنید:
-   `.\.venv\Scripts\python.exe -m pip install -r requirements-ai.txt`
+   `\.venv\Scripts\python.exe -m pip install -r requirements-ai.txt`
 2. وزن دقیق را از [مخزن رسمی NAFNet](https://github.com/megvii-research/NAFNet#results-and-pre-trained-models) بگیرید:
    `NAFNet-SIDD-width64.pth` یا `NAFNet-GoPro-width32.pth`.
 3. منبع و مجوز وزن را ثبت کنید و هش فایل دریافتی را با `Get-FileHash -Algorithm SHA256` بگیرید.
@@ -110,9 +116,8 @@ Inno Setup 6 و Python 3.11 x64 لازم‌اند:
 .\build_windows.ps1 -Wheelhouse C:\wheelhouse
 ```
 
-خروجی مورد انتظار: `installer-output\RepicVision-Setup-0.9.0-Preview.exe`.
-این اسکریپت در محیط سازنده این بسته اجرا نشده است؛ فایل EXE همراه بسته نیست.
-ساخت پایه فقط روش‌های کلاسیک دارد و PyTorch را وارد EXE نمی‌کند.
+خروجی مورد انتظار: `installer-output\RepicVision-Setup-0.9.1-Preview.exe`.
+ساخت پایه فقط روش‌های کلاسیک را شامل می‌شود و PyTorch را وارد EXE نمی‌کند.
 
 برای ساخت AI واقعی، دو وزن ثبت‌شده و manifestهایشان را از پوشه مدل کاربر
 به یک پوشه محلی اختصاصی منتقل کنید؛ هردو profile لازم است:
@@ -123,12 +128,9 @@ Inno Setup 6 و Python 3.11 x64 لازم‌اند:
 
 ساخت AI بدون وزن fail می‌شود. فقط وزن‌هایی را بسته‌بندی کنید که حق توزیعشان را دارید.
 workflow ویندوز در `.github/workflows/build-windows.yml` تست، smoke test رابط و EXE،
-audit وابستگی‌ها و ساخت نصب‌کننده را اجرا می‌کند. اجرا یا انتشار آن در حساب GitHub شما
-در این تحویل انجام نشده است.
-گزینه AI در workflow نیازمند یک artifact مورد اعتماد در همان مخزن با نام
-`RepicVision-Verified-Models` است که دو manifest و دو وزن ثبت‌شده را در ریشه دارد.
-شناسه اجرای حاوی آن را در `model_artifact_run_id` وارد کنید. این بسته چنین artifactی
-ایجاد یا بارگذاری نکرده؛ بدون تأمین وزن، ساخت AI عمداً متوقف می‌شود.
+audit وابستگی‌ها و ساخت نصب‌کننده را اجرا می‌کند.
+گزینه AI در workflow نیازمند یک artifact مورد اعتماد با نام
+`RepicVision-Verified-Models` است؛ بدون تأمین وزن، ساخت AI عمداً متوقف می‌شود.
 
 ## پیش از انتشار عمومی
 
