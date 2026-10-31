@@ -8,12 +8,9 @@ import sys
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QSize, QThread, QTimer, Signal
+from PySide6.QtCore import Qt, QSize, QThread, QTimer, Signal, Slot, QObject
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QProgressBar, QMessageBox
-
-_main_window = None
-_startup_worker = None
 
 
 def asset_path(name: str) -> Path:
@@ -65,6 +62,8 @@ class StartupSplash(QWidget):
         if not pixmap.isNull():
             self.logo.setPixmap(pixmap.scaled(QSize(156, 156), Qt.AspectRatioMode.KeepAspectRatio,
                                               Qt.TransformationMode.SmoothTransformation))
+        else:
+            self.logo.setText("Repic Vision")
         layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(3)
         self.brand = QLabel("Repic Vision")
@@ -99,6 +98,45 @@ class StartupSplash(QWidget):
         QApplication.processEvents()
 
 
+class StartupController(QObject):
+    """Receives worker results on Qt's GUI thread before creating widgets."""
+    def __init__(self, app, splash, icon):
+        super().__init__()
+        self.app = app
+        self.splash = splash
+        self.icon = icon
+        self.window = None
+        self.worker = StartupWorker(self)
+        self.worker.loaded.connect(self.show_main_window)
+        self.worker.failed.connect(self.show_failure)
+
+    @Slot(object)
+    def show_main_window(self, window_class):
+        self.splash.set_status("ساخت محیط برنامه…")
+        try:
+            self.window = window_class()
+            if self.icon.is_file():
+                self.window.setWindowIcon(QIcon(str(self.icon)))
+            self.window.show()
+            self.app.processEvents()
+            self.splash.finish()
+            QTimer.singleShot(300, self.splash.close)
+            if "--smoke-test" in sys.argv:
+                QTimer.singleShot(1200, self.app.quit)
+        except Exception:
+            self.show_failure(traceback.format_exc()[-4000:])
+
+    @Slot(str)
+    def show_failure(self, message):
+        self.splash.close()
+        QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود", message)
+        self.app.exit(1)
+
+    def start(self):
+        self.splash.set_status("بارگذاری اجزای تصویر و رابط…")
+        self.worker.start()
+
+
 def center_on_screen(widget, app):
     screen = app.primaryScreen()
     if screen is not None:
@@ -106,7 +144,6 @@ def center_on_screen(widget, app):
 
 
 def main():
-    global _main_window, _startup_worker
     app = QApplication(sys.argv)
     app.setApplicationName("RepicVision")
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -117,40 +154,12 @@ def main():
     center_on_screen(splash, app)
     splash.show()
     app.processEvents()
-
-    def startup_failed(message):
-        splash.close()
-        QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود", message)
-        app.exit(1)
-
-    def show_main_window(window_class):
-        global _main_window
-        splash.set_status("ساخت محیط برنامه…")
-        try:
-            _main_window = window_class()
-            if icon.is_file():
-                _main_window.setWindowIcon(QIcon(str(icon)))
-            _main_window.show()
-            app.processEvents()
-            splash.finish()
-            QTimer.singleShot(300, splash.close)
-            if "--smoke-test" in sys.argv:
-                QTimer.singleShot(1200, app.quit)
-        except Exception:
-            startup_failed(traceback.format_exc()[-4000:])
-
-    def begin_startup():
-        global _startup_worker
-        splash.set_status("بارگذاری اجزای تصویر و رابط…")
-        _startup_worker = StartupWorker()
-        _startup_worker.loaded.connect(show_main_window)
-        _startup_worker.failed.connect(startup_failed)
-        _startup_worker.start()
-
-    QTimer.singleShot(80, begin_startup)
-    return app.exec()
-
-
-if __name__ == "__main__":
-    mp.freeze_support()
-    sys.exit(main())
+    controller = StartupController(app, splash, icon)
++    app._repic_startup_controller = controller
++    QTimer.singleShot(80, controller.start)
++    return app.exec()
++
++
++if __name__ == "__main__":
++    mp.freeze_support()
++    sys.exit(main())
