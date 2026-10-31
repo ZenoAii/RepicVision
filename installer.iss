@@ -1,6 +1,7 @@
 #define AppName "Repic Vision"
 #define AppVersion "0.9.0"
 #define AppExeName "RepicVision.exe"
+#define AppIcon "assets\RepicVision.ico"
 
 [Setup]
 AppId={{F7C4D3B7-8B34-4A27-9D73-6F8726F7C902}
@@ -15,7 +16,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir=installer-output
 OutputBaseFilename=RepicVision-Setup-{#AppVersion}-Preview
-SetupIconFile=assets\RepicVision.ico
+SetupIconFile={#AppIcon}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -30,8 +31,8 @@ Source: "dist\RepicVision\*"; DestDir: "{app}"; Flags: recursesubdirs createalls
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"; Flags: checkedonce
 
 [Icons]
-Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\assets\RepicVision.ico"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\assets\RepicVision.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch Repic Vision"; Flags: nowait postinstall skipifsilent
