@@ -155,11 +155,11 @@ def main():
     splash.show()
     app.processEvents()
     controller = StartupController(app, splash, icon)
-+    app._repic_startup_controller = controller
-+    QTimer.singleShot(80, controller.start)
-+    return app.exec()
-+
-+
-+if __name__ == "__main__":
-+    mp.freeze_support()
-+    sys.exit(main())
+    app._repic_startup_controller = controller
+    QTimer.singleShot(80, controller.start)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    mp.freeze_support()
+    sys.exit(main())
