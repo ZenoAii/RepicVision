@@ -1,4 +1,4 @@
-"""Lightweight entry point so the animated splash appears before app imports."""
+"""Responsive branded startup screen; shows real phases, never a fake percent."""
 from __future__ import annotations
 import os
 for _key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -8,11 +8,12 @@ import sys
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QSize, QTimer
-from PySide6.QtGui import QIcon, QMovie
+from PySide6.QtCore import Qt, QSize, QThread, QTimer, Signal
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QProgressBar, QMessageBox
 
 _main_window = None
+_startup_worker = None
 
 
 def asset_path(name: str) -> Path:
@@ -20,116 +21,133 @@ def asset_path(name: str) -> Path:
     return root / "assets" / name
 
 
+class StartupWorker(QThread):
+    loaded = Signal(object)
+    failed = Signal(str)
+
+    def run(self):
+        try:
+            # Load image/native dependencies off the UI thread so the splash stays responsive.
+            from app import MainWindow
+            self.loaded.emit(MainWindow)
+        except Exception:
+            self.failed.emit(traceback.format_exc()[-4000:])
+
+
 class StartupSplash(QWidget):
-    """Animated brand splash; progress marks completed startup milestones."""
+    """Quiet light-table start screen using the user's static brand artwork."""
     def __init__(self):
         super().__init__(None, Qt.WindowType.SplashScreen | Qt.WindowType.FramelessWindowHint
                          | Qt.WindowType.WindowStaysOnTopHint)
-        self.setFixedSize(560, 420)
+        self.setFixedSize(520, 390)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.setStyleSheet("""
-            QWidget { background:#f4f0f6; color:#302438; font-family:'Segoe UI'; }
-            QLabel#brand { color:#574571; font-size:26px; font-weight:700; }
-            QLabel#status { color:#675772; font-size:14px; }
-            QLabel#percent { color:#574571; font-size:13px; font-weight:600; }
-            QProgressBar { border:0; border-radius:5px; background:#e1d7e7;
-                min-height:12px; max-height:12px; text-align:center; }
-            QProgressBar::chunk { background:#7fa074; border-radius:5px; }
+            QWidget#splash { background:#f5f1f7; color:#302438;
+                font-family:'Segoe UI'; border:1px solid #e2d8e8; border-radius:18px; }
+            QLabel#logo { background:#ffffff; border:1px solid #ece5f0; border-radius:20px; }
+            QLabel#brand { color:#574571; font-size:25px; font-weight:700; }
+            QLabel#tagline { color:#766b7e; font-size:13px; }
+            QLabel#status { color:#574571; font-size:13px; }
+            QProgressBar { border:0; border-radius:4px; background:#e7dfea;
+                min-height:7px; max-height:7px; }
+            QProgressBar::chunk { background:#796195; border-radius:4px; }
         """)
+        self.setObjectName("splash")
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 18, 20, 18)
-        layout.setSpacing(10)
-        self.animation = QLabel()
-        self.animation.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.animation.setFixedSize(520, 300)
-        self.animation.setStyleSheet("background:#e9e2ed;border-radius:14px;")
-        layout.addWidget(self.animation, alignment=Qt.AlignmentFlag.AlignHCenter)
+        layout.setContentsMargins(28, 24, 28, 20)
+        layout.setSpacing(9)
+        layout.addStretch(1)
+        self.logo = QLabel()
+        self.logo.setObjectName("logo")
+        self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.logo.setFixedSize(184, 184)
+        pixmap = QPixmap(str(asset_path("Repic-logo.png")))
+        if not pixmap.isNull():
+            self.logo.setPixmap(pixmap.scaled(QSize(156, 156), Qt.AspectRatioMode.KeepAspectRatio,
+                                              Qt.TransformationMode.SmoothTransformation))
+        layout.addWidget(self.logo, alignment=Qt.AlignmentFlag.AlignHCenter)
+        layout.addSpacing(3)
         self.brand = QLabel("Repic Vision")
         self.brand.setObjectName("brand")
         self.brand.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.brand)
+        self.tagline = QLabel("کارگاه آفلاین ترمیم تصویر")
+        self.tagline.setObjectName("tagline")
+        self.tagline.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.tagline)
+        layout.addSpacing(8)
         self.status = QLabel("آماده‌سازی برنامه…")
         self.status.setObjectName("status")
         self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.status)
-        row = QWidget()
-        row_layout = QVBoxLayout(row)
-        row_layout.setContentsMargins(0, 0, 0, 0)
         self.progress = QProgressBar()
-        self.progress.setRange(0, 100)
-        self.progress.setValue(0)
+        # Module loading has no reliable total duration; an indeterminate bar is
+        # honest, unlike a fabricated 0-to-100 percentage.
+        self.progress.setRange(0, 0)
         self.progress.setTextVisible(False)
-        self.percent = QLabel("۰٪")
-        self.percent.setObjectName("percent")
-        self.percent.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        row_layout.addWidget(self.progress)
-        row_layout.addWidget(self.percent)
-        layout.addWidget(row)
-        self.movie = None
-        gif = asset_path("splash.gif")
-        if gif.is_file():
-            self.movie = QMovie(str(gif))
-            self.movie.setCacheMode(QMovie.CacheMode.CacheAll)
-            if self.movie.jumpToFrame(0):
-                frame_size = self.movie.currentImage().size()
-                if frame_size.isValid():
-                    self.movie.setScaledSize(frame_size.scaled(QSize(520, 300), Qt.AspectRatioMode.KeepAspectRatio))
-            self.animation.setMovie(self.movie)
-            self.movie.start()
-        else:
-            self.animation.setText("Repic Vision")
-            self.animation.setStyleSheet("font-size:32px;color:#574571;background:#e9e2ed;border-radius:14px;")
+        layout.addWidget(self.progress)
+        layout.addStretch(1)
 
-    @staticmethod
-    def persian_digits(value):
-        return str(value).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
-
-    def update_stage(self, value, message):
-        value = max(self.progress.value(), min(100, int(value)))
-        self.progress.setValue(value)
-        self.percent.setText(self.persian_digits(value) + "٪")
+    def set_status(self, message):
         self.status.setText(message)
         QApplication.processEvents()
 
+    def finish(self):
+        self.progress.setRange(0, 100)
+        self.progress.setValue(100)
+        self.status.setText("آماده")
+        QApplication.processEvents()
+
+
+def center_on_screen(widget, app):
+    screen = app.primaryScreen()
+    if screen is not None:
+        widget.move(screen.availableGeometry().center() - widget.rect().center())
+
 
 def main():
-    global _main_window
+    global _main_window, _startup_worker
     app = QApplication(sys.argv)
     app.setApplicationName("RepicVision")
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     icon = asset_path("RepicVision.ico")
     if icon.is_file():
         app.setWindowIcon(QIcon(str(icon)))
-
     splash = StartupSplash()
+    center_on_screen(splash, app)
     splash.show()
-    app.processEvents()  # paint the first frame before importing heavy modules
+    app.processEvents()
 
-    def initialize():
+    def startup_failed(message):
+        splash.close()
+        QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود", message)
+        app.exit(1)
+
+    def show_main_window(window_class):
         global _main_window
+        splash.set_status("ساخت محیط برنامه…")
         try:
-            splash.update_stage(12, "بارگذاری اجزای اصلی…")
-            # Importing app loads image-processing dependencies. Keep it after the
-            # splash has been shown so the user sees real startup activity.
-            from app import MainWindow
-            splash.update_stage(62, "ساخت پنجره و آماده‌سازی تنظیمات…")
-            _main_window = MainWindow()
-            splash.update_stage(88, "نمایش محیط برنامه…")
-            _main_window.show()
+            _main_window = window_class()
             if icon.is_file():
                 _main_window.setWindowIcon(QIcon(str(icon)))
+            _main_window.show()
             app.processEvents()
-            splash.update_stage(100, "آماده")
-            QTimer.singleShot(450, splash.close)
+            splash.finish()
+            QTimer.singleShot(300, splash.close)
             if "--smoke-test" in sys.argv:
-                QTimer.singleShot(1500, app.quit)
+                QTimer.singleShot(1200, app.quit)
         except Exception:
-            splash.close()
-            QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود",
-                                 "برنامه هنگام شروع با خطا روبه‌رو شد:\n\n" + traceback.format_exc()[-4000:])
-            app.exit(1)
+            startup_failed(traceback.format_exc()[-4000:])
 
-    QTimer.singleShot(80, initialize)
+    def begin_startup():
+        global _startup_worker
+        splash.set_status("بارگذاری اجزای تصویر و رابط…")
+        _startup_worker = StartupWorker()
+        _startup_worker.loaded.connect(show_main_window)
+        _startup_worker.failed.connect(startup_failed)
+        _startup_worker.start()
+
+    QTimer.singleShot(80, begin_startup)
     return app.exec()
 
 
