@@ -35,7 +35,7 @@ def main():
                                                       (48, 48), (64, 64), (128, 128), (256, 256)])
         with Image.open(icon_path) as built_icon:
             sizes = set(built_icon.ico.sizes())
-            required = {(16, 16), (32, 32), (48, 48, ), (256, 256)}
+            required = {(16, 16), (32, 32), (48, 48), (256, 256)}
             if not required.issubset(sizes):
                 raise RuntimeError(f"Generated ICO is missing sizes: {sorted(required - sizes)}")
     # The original GIF is intentionally ignored and is never bundled or loaded.
