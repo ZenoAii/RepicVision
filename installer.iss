@@ -1,5 +1,5 @@
 #define AppName "Repic Vision"
-#define AppVersion "0.9.0"
+#define AppVersion "0.9.1"
 #define AppExeName "RepicVision.exe"
 #define AppIcon "assets\RepicVision.ico"
 
@@ -21,7 +21,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
-UninstallDisplayIcon={app}\{#AppExeName}
+UninstallDisplayIcon={app}\assets\RepicVision.ico
 LicenseFile=licenses\NAFNet-MIT.txt
 
 [Files]
