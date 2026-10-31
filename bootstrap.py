@@ -2,7 +2,7 @@
 from __future__ import annotations
 import os
 for _key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-    os.environ[ _key ] = "4"
+    os.environ[_key] = "4"
 import multiprocessing as mp
 import sys
 import traceback
@@ -10,9 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QMovie
-from PySide6.QtWidgets import (
-    QApplication, QWidget, QLabel, QVBoxLayout, QProgressBar, QMessageBox,
-)
+from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QProgressBar, QMessageBox
 
 
 def asset_path(name: str) -> Path:
@@ -77,60 +75,58 @@ class StartupSplash(QWidget):
             self.animation.setText("Repic Vision")
             self.animation.setStyleSheet("font-size:32px;color:#574571;background:#e9e2ed;border-radius:14px;")
 
-+    @staticmethod
-+    def persian_digits(value):
-+        return str(value).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
-+
-+    def update_stage(self, value, message):
-+        value = max(self.progress.value(), min(100, int(value)))
-+        self.progress.setValue(value)
-+        self.percent.setText(self.persian_digits(value) + "٪")
-+        self.status.setText(message)
-+        QApplication.processEvents()
-+
-+
-+def main():
-+    app = QApplication(sys.argv)
-+    app.setApplicationName("RepicVision")
-+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-+    icon = asset_path("RepicVision.ico")
-+    if icon.is_file():
-+        app.setWindowIcon(QIcon(str(icon)))
-+
-+    splash = StartupSplash()
-+    splash.show()
-+    app.processEvents()  # paint the first frame before importing heavy modules
-+
-+    def initialize():
-+        try:
-+            splash.update_stage(12, "بارگذاری اجزای اصلی…")
-+            # Importing app loads image-processing dependencies. Keep it after the
-+            # splash has been shown so the user sees real startup activity.
-+            from app import MainWindow
-+            splash.update_stage(62, "ساخت پنجره و آماده‌سازی تنظیمات…")
-+            window = MainWindow()
-+            splash.update_stage(88, "نمایش محیط برنامه…")
-+            window.show()
-+            window.setWindowIcon(QIcon(str(icon))) if icon.is_file() else None
-+            app.processEvents()
-+            splash.update_stage(100, "آماده")
-+            # Retain references until the main event loop takes over.
-+            app._repic_main_window = window
-+            if "--smoke-test" in sys.argv:
-+                QTimer.singleShot(450, splash.close)
-+                QTimer.singleShot(1500, app.quit)
-+            else:
-+                QTimer.singleShot(450, splash.close)
-+        except Exception:
-+            splash.close()
-+            QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود",
-+                                 "برنامه هنگام شروع با خطا روبه‌رو شد:\n\n" + traceback.format_exc()[-4000:])
-+            app.exit(1)
-+
-+    QTimer.singleShot(80, initialize)
-+    return app.exec()
-+
-+
-+if __name__ == "__main__":
-+    mp.freeze_support()
-+    sys.exit(main())
+    @staticmethod
+    def persian_digits(value):
+        return str(value).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+    def update_stage(self, value, message):
+        value = max(self.progress.value(), min(100, int(value)))
+        self.progress.setValue(value)
+        self.percent.setText(self.persian_digits(value) + "٪")
+        self.status.setText(message)
+        QApplication.processEvents()
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName("RepicVision")
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    icon = asset_path("RepicVision.ico")
+    if icon.is_file():
+        app.setWindowIcon(QIcon(str(icon)))
+
+    splash = StartupSplash()
+    splash.show()
+    app.processEvents()  # paint the first frame before importing heavy modules
+
+    def initialize():
+        try:
+            splash.update_stage(12, "بارگذاری اجزای اصلی…")
+            # Importing app loads image-processing dependencies. Keep it after the
+            # splash has been shown so the user sees real startup activity.
+            from app import MainWindow
+            splash.update_stage(62, "ساخت پنجره و آماده‌سازی تنظیمات…")
+            window = MainWindow()
+            splash.update_stage(88, "نمایش محیط برنامه…")
+            window.show()
+            if icon.is_file():
+                window.setWindowIcon(QIcon(str(icon)))
+            app.processEvents()
+            splash.update_stage(100, "آماده")
+            app._repic_main_window = window
+            QTimer.singleShot(450, splash.close)
+            if "--smoke-test" in sys.argv:
+                QTimer.singleShot(1500, app.quit)
+        except Exception:
+            splash.close()
+            QMessageBox.critical(None, "راه‌اندازی Repic Vision ناموفق بود",
+                                 "برنامه هنگام شروع با خطا روبه‌رو شد:\n\n" + traceback.format_exc()[-4000:])
+            app.exit(1)
+
+    QTimer.singleShot(80, initialize)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    mp.freeze_support()
+    sys.exit(main())
