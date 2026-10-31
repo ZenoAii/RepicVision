@@ -12,6 +12,8 @@ from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QMovie
 from PySide6.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QProgressBar, QMessageBox
 
+_main_window = None
+
 
 def asset_path(name: str) -> Path:
     root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -68,7 +70,10 @@ class StartupSplash(QWidget):
         if gif.is_file():
             self.movie = QMovie(str(gif))
             self.movie.setCacheMode(QMovie.CacheMode.CacheAll)
-            self.movie.setScaledSize(QSize(520, 300))
+            if self.movie.jumpToFrame(0):
+                frame_size = self.movie.currentImage().size()
+                if frame_size.isValid():
+                    self.movie.setScaledSize(frame_size.scaled(QSize(520, 300), Qt.AspectRatioMode.KeepAspectRatio))
             self.animation.setMovie(self.movie)
             self.movie.start()
         else:
@@ -88,6 +93,7 @@ class StartupSplash(QWidget):
 
 
 def main():
+    global _main_window
     app = QApplication(sys.argv)
     app.setApplicationName("RepicVision")
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
@@ -100,20 +106,20 @@ def main():
     app.processEvents()  # paint the first frame before importing heavy modules
 
     def initialize():
+        global _main_window
         try:
             splash.update_stage(12, "بارگذاری اجزای اصلی…")
             # Importing app loads image-processing dependencies. Keep it after the
             # splash has been shown so the user sees real startup activity.
             from app import MainWindow
             splash.update_stage(62, "ساخت پنجره و آماده‌سازی تنظیمات…")
-            window = MainWindow()
+            _main_window = MainWindow()
             splash.update_stage(88, "نمایش محیط برنامه…")
-            window.show()
+            _main_window.show()
             if icon.is_file():
-                window.setWindowIcon(QIcon(str(icon)))
+                _main_window.setWindowIcon(QIcon(str(icon)))
             app.processEvents()
             splash.update_stage(100, "آماده")
-            app._repic_main_window = window
             QTimer.singleShot(450, splash.close)
             if "--smoke-test" in sys.argv:
                 QTimer.singleShot(1500, app.quit)
