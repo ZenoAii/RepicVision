@@ -17,14 +17,12 @@ def main():
         image = source.convert("RGBA")
         if image.width < 16 or image.height < 16 or image.width > 8192 or image.height > 8192:
             raise ValueError("Logo dimensions are outside supported bounds (16..8192 px).")
-        # Create a canonical, correctly named PNG regardless of the source file's
-        # reported MIME/encoder. Keep transparency and use it for the splash.
+        # Canonical PNG handles mislabeled source MIME while retaining transparency.
         splash_image = image.copy()
         splash_image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
         splash_path = ASSETS / "Repic-logo.png"
         splash_image.save(splash_path, format="PNG", optimize=True)
-        # Leave breathing room so the mark remains recognizable in the tiny
-        # 16px Explorer/taskbar icon, without distorting the original artwork.
+        # Preserve proportions and leave breathing room for small Explorer icons.
         side = max(image.size)
         pad = max(1, round(side * 0.12))
         canvas_side = side + 2 * pad
@@ -37,10 +35,10 @@ def main():
                                                       (48, 48), (64, 64), (128, 128), (256, 256)])
         with Image.open(icon_path) as built_icon:
             sizes = set(built_icon.ico.sizes())
-            required = {(16, 16), (32, 32), (48, 48), (256, 256)}
+            required = {(16, 16), (32, 32), (48, 48, ), (256, 256)}
             if not required.issubset(sizes):
                 raise RuntimeError(f"Generated ICO is missing sizes: {sorted(required - sizes)}")
-    # Do not read, copy, bundle, or require the abandoned GIF.
+    # The original GIF is intentionally ignored and is never bundled or loaded.
     (ASSETS / "splash.gif").unlink(missing_ok=True)
     print(f"Prepared {splash_path.relative_to(ROOT)} and {icon_path.relative_to(ROOT)}; GIF unused.")
 
