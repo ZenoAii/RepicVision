@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from scipy.signal import fftconvolve
 
-VERSION = "0.9.0-preview"
+VERSION = "0.9.1-preview"
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_INPUT_PIXELS = 12_000_000
 MAX_OUTPUT_PIXELS = 24_000_000
