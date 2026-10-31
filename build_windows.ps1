@@ -31,26 +31,31 @@ if ($AI) {
     & $Python validate_pretrained.py --directory $ModelDirectory
     Check-Exit "Real pretrained checkpoint inference"
 }
+& $Python generate_app_assets.py
+Check-Exit "Preparing logo icon and startup animation"
 & $Python validate.py
 Check-Exit "Core regression tests"
 & $Python benchmark.py
 Check-Exit "Synthetic reference benchmark"
+& $Python -m py_compile bootstrap.py generate_app_assets.py app.py
+Check-Exit "Python syntax check"
 $env:QT_QPA_PLATFORM = "offscreen"
-& $Python app.py --smoke-test
-Check-Exit "Qt source smoke test"
+& $Python bootstrap.py --smoke-test
+Check-Exit "Animated splash source smoke test"
 $Arguments = @("--noconfirm", "--clean", "--windowed", "--onedir",
-    "--name", "RepicVision", "--add-data", "licenses;licenses",
+    "--name", "RepicVision", "--icon", "assets\RepicVision.ico",
+    "--add-data", "assets;assets", "--add-data", "licenses;licenses",
     "--add-data", "README.md;.", "--add-data", "MODEL-STATUS.md;.")
 if ($AI) {
     $Arguments += @("--collect-all", "torch", "--add-data", "$ModelDirectory;bundled-models")
 } else {
     $Arguments += @("--exclude-module", "torch")
 }
-& $Python -m PyInstaller @Arguments app.py
+& $Python -m PyInstaller @Arguments bootstrap.py
 Check-Exit "PyInstaller"
 $Exe = Join-Path $PSScriptRoot "dist\RepicVision\RepicVision.exe"
 $Smoke = Start-Process -FilePath $Exe -ArgumentList "--smoke-test" -PassThru -Wait
-if ($Smoke.ExitCode -ne 0) { throw "Frozen Qt smoke test failed" }
+if ($Smoke.ExitCode -ne 0) { throw "Frozen splash and Qt smoke test failed" }
 Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 & $Python -m pip freeze | Out-File -Encoding utf8 "dist\RepicVision\installed-dependencies.txt"
 Check-Exit "Recording installed dependencies"
@@ -65,4 +70,4 @@ if ($ISCC) {
 Check-Exit "Inno Setup"
 Get-ChildItem installer-output\*.exe | Get-FileHash -Algorithm SHA256 |
     Format-List | Out-File -Encoding utf8 installer-output\SHA256.txt
-Write-Host "Unsigned preview installer created in installer-output. Real-photo and Windows acceptance testing still required."
+Write-Host "Unsigned preview installer created in installer-output. Verify splash and icon on a clean Windows PC."
