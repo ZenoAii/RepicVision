@@ -32,7 +32,7 @@ if ($AI) {
     Check-Exit "Real pretrained checkpoint inference"
 }
 & $Python generate_app_assets.py
-Check-Exit "Preparing logo icon and startup animation"
+Check-Exit "Preparing logo icon and static splash image"
 & $Python validate.py
 Check-Exit "Core regression tests"
 & $Python benchmark.py
@@ -41,7 +41,7 @@ Check-Exit "Synthetic reference benchmark"
 Check-Exit "Python syntax check"
 $env:QT_QPA_PLATFORM = "offscreen"
 & $Python bootstrap.py --smoke-test
-Check-Exit "Animated splash source smoke test"
+Check-Exit "Static branded splash source smoke test"
 $Arguments = @("--noconfirm", "--clean", "--windowed", "--onedir",
     "--name", "RepicVision", "--icon", "assets\RepicVision.ico",
     "--add-data", "assets;assets", "--add-data", "licenses;licenses",
@@ -56,6 +56,9 @@ Check-Exit "PyInstaller"
 $Exe = Join-Path $PSScriptRoot "dist\RepicVision\RepicVision.exe"
 $Smoke = Start-Process -FilePath $Exe -ArgumentList "--smoke-test" -PassThru -Wait
 if ($Smoke.ExitCode -ne 0) { throw "Frozen splash and Qt smoke test failed" }
+if (-not (Test-Path "dist\RepicVision\assets\RepicVision.ico")) { throw "Branded icon missing from package" }
+if (-not (Test-Path "dist\RepicVision\assets\Repic-logo.png")) { throw "Branded splash logo missing from package" }
+if (Test-Path "dist\RepicVision\assets\splash.gif") { throw "GIF must not be bundled" }
 Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 & $Python -m pip freeze | Out-File -Encoding utf8 "dist\RepicVision\installed-dependencies.txt"
 Check-Exit "Recording installed dependencies"
@@ -70,4 +73,4 @@ if ($ISCC) {
 Check-Exit "Inno Setup"
 Get-ChildItem installer-output\*.exe | Get-FileHash -Algorithm SHA256 |
     Format-List | Out-File -Encoding utf8 installer-output\SHA256.txt
-Write-Host "Unsigned preview installer created in installer-output. Verify splash and icon on a clean Windows PC."
+Write-Host "Unsigned preview installer built with static logo splash. Verify icon on Windows."
